@@ -1,2 +1,12 @@
-# employee-management-system
-The **Employee Management System** is a Spring Boot-based application used to manage employee records. It allows users to add, view, update, and delete employee details. It uses MySQL for database storage, Spring Data JPA for database operations, and REST APIs for communication. Postman is used to test the APIs.
+# Screenshots to add before submission
+
+Save your screenshots in this folder using these names:
+
+1. `01-ui-employee-table.png`  - main page with summary cards and table
+2. `02-add-employee-form.png`  - add form (and one with validation errors)
+3. `03-edit-employee-form.png`
+4. `04-delete-confirmation.png`
+5. `05-report-prefix.png`, `06-report-experience.png`, `07-report-salary.png`
+6. `08-api-tests-powershell.png` - output of `docs/api-tests.ps1` (shows 201 / 200 / 204 / 404 / 400)
+7. `09-h2-console-employee-table.png` - `SELECT * FROM Employee;` in the H2 console
+8. `10-sts-console-started.png` - STS console showing the application started
