@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Management System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<header class="hero">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="hero-icon"><i class="bi bi-people-fill"></i></div>
+      <div>
+        <div class="hero-title">Employee Management System</div>
+        <div class="hero-sub">Manage employee records, search and generate reports</div>
+      </div>
+    </div>
+    <button class="btn btn-light btn-lg fw-semibold" id="addBtn"><i class="bi bi-plus-lg me-2"></i>Add Employee</button>
+  </div>
+</header>
+
+<main class="container main-content">
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon bg-indigo"><i class="bi bi-person-badge"></i></div><div><div class="stat-label">Total Employees</div><div class="stat-value" id="sTotal">0</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon bg-green"><i class="bi bi-cash-stack"></i></div><div><div class="stat-label">Average Salary</div><div class="stat-value" id="sAvg">-</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon bg-amber"><i class="bi bi-trophy"></i></div><div><div class="stat-label">Highest Salary</div><div class="stat-value" id="sMax">-</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon bg-rose"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-label">Avg. Experience</div><div class="stat-value" id="sExp">-</div></div></div></div>
+  </div>
+
+  <div id="alertBox"></div>
+
+  <div class="panel bg-white mb-4">
+    <div class="panel-head"><span><i class="bi bi-funnel me-2"></i>Reports &amp; Filters</span>
+      <button class="btn btn-outline-secondary btn-sm" id="resetBtn"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
+    <div class="p-3 p-md-4">
+      <div class="row g-3">
+        <div class="col-lg-4"><label class="form-label">Name starts with</label>
+          <div class="input-group"><span class="input-group-text"><i class="bi bi-type"></i></span><input class="form-control" id="fPrefix" placeholder="e.g. A"><button class="btn btn-primary" id="bPrefix">Search</button></div></div>
+        <div class="col-lg-4"><label class="form-label">Minimum years of service</label>
+          <div class="input-group"><span class="input-group-text"><i class="bi bi-calendar-check"></i></span><input class="form-control" id="fYears" type="number" min="0" placeholder="e.g. 5"><button class="btn btn-primary" id="bYears">Search</button></div></div>
+        <div class="col-lg-4"><label class="form-label">Minimum salary</label>
+          <div class="input-group"><span class="input-group-text">₹</span><input class="form-control" id="fSalary" type="number" min="0" placeholder="e.g. 50000"><button class="btn btn-primary" id="bSalary">Search</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel bg-white mb-4">
+    <div class="panel-head"><span><i class="bi bi-table me-2"></i>All Employees</span><span class="badge rounded-pill text-bg-light border" id="count">0 records</span></div>
+    <div class="table-responsive">
+      <table class="table emp-table align-middle mb-0">
+        <thead><tr><th>Emp No</th><th>Employee</th><th>Date of Joining</th><th>Gender</th><th class="text-end">Basic Salary</th><th class="text-center">Actions</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">Employee Management System</footer>
+
+<div class="modal fade" id="formModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="empForm" novalidate>
+  <div class="modal-header"><h5 class="modal-title" id="formTitle">Add Employee</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div id="formError" class="alert alert-danger d-none"></div>
+    <div class="mb-3"><label class="form-label">Employee name</label><input class="form-control" id="eName" maxlength="100" required></div>
+    <div class="mb-3"><label class="form-label">Date of joining</label><input class="form-control" id="eDoj" type="date" required></div>
+    <div class="mb-3"><label class="form-label">Gender</label><select class="form-select" id="eGender" required><option value="">Select...</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+    <div class="mb-1"><label class="form-label">Basic salary</label><div class="input-group"><span class="input-group-text">₹</span><input class="form-control" id="eSalary" type="number" step="0.01" min="0.01" required></div></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+</form></div></div>
+
+<div class="modal fade" id="delModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content">
+  <div class="modal-body text-center p-4"><div class="delete-icon mb-3"><i class="bi bi-trash"></i></div>
+    <h5>Delete employee?</h5><p class="text-muted mb-4" id="delText"></p>
+    <button class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" id="delConfirm">Delete</button></div>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = '/api/v1/employees';
+const $ = id => document.getElementById(id);
+const inr = n => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const colors = ['#0d9488', '#0891b2', '#7c3aed', '#db2777', '#d97706', '#4f46e5', '#059669'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'});
+const formModal = new bootstrap.Modal($('formModal')), delModal = new bootstrap.Modal($('delModal'));
+let all = [], editId = null, delId = null;
+
+async function call(url, opts) {
+  const r = await fetch(url, opts);
+  if (r.status === 204) return null;
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(body.message || 'Request failed'); e.details = body.details; throw e; }
+  return body;
+}
+function alertMsg(msg) {
+  $('alertBox').innerHTML = `<div class="alert alert-danger alert-dismissible">${esc(msg)}<button class="btn-close" data-bs-dismiss="alert"></button></div>`;
+}
+function years(d) { return (Date.now() - new Date(d)) / 31557600000; }
+
+function stats() {
+  $('sTotal').textContent = all.length;
+  if (!all.length) { $('sAvg').textContent = $('sMax').textContent = $('sExp').textContent = '-'; return; }
+  $('sAvg').textContent = inr(all.reduce((a, e) => a + Number(e.bsalary), 0) / all.length);
+  $('sMax').textContent = inr(Math.max(...all.map(e => Number(e.bsalary))));
+  $('sExp').textContent = (all.reduce((a, e) => a + years(e.doj), 0) / all.length).toFixed(1) + ' yrs';
+}
+function render(list) {
+  $('count').textContent = list.length + ' record' + (list.length === 1 ? '' : 's');
+  $('rows').innerHTML = list.length ? list.map(e => {
+    const ini = e.empName.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    return `<tr><td class="emp-no">#${e.empNo}</td>
+      <td><div class="d-flex align-items-center gap-2"><span class="avatar" style="background:${colors[e.empNo % colors.length]}">${esc(ini)}</span><span class="fw-medium">${esc(e.empName)}</span></div></td>
+      <td>${fmtDate(e.doj)}</td><td><span class="pill pill-${e.gender.toLowerCase()}">${esc(e.gender)}</span></td>
+      <td class="text-end salary-cell">${inr(e.bsalary)}</td>
+      <td class="text-center"><button class="btn btn-outline-primary action-btn me-1" onclick="openEdit(${e.empNo})"><i class="bi bi-pencil-square"></i></button>
+      <button class="btn btn-outline-danger action-btn" onclick="openDel(${e.empNo})"><i class="bi bi-trash"></i></button></td></tr>`;
+  }).join('') : `<tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox"></i>No employees found</div></td></tr>`;
+}
+async function load() {
+  try { all = await call(API); $('alertBox').innerHTML = ''; stats(); render(all); } catch (e) { alertMsg(e.message); }
+}
+async function report(path, q) {
+  try { render(await call(`${API}/reports/${path}?${q}`)); $('alertBox').innerHTML = ''; } catch (e) { alertMsg(e.message); }
+}
+$('bPrefix').onclick = () => $('fPrefix').value.trim() ? report('prefix', 'letter=' + encodeURIComponent($('fPrefix').value.trim())) : alertMsg('Enter a letter');
+$('bYears').onclick = () => $('fYears').value !== '' ? report('experience', 'years=' + $('fYears').value) : alertMsg('Enter years of service');
+$('bSalary').onclick = () => $('fSalary').value !== '' ? report('salary', 'minSalary=' + $('fSalary').value) : alertMsg('Enter a minimum salary');
+$('resetBtn').onclick = () => { ['fPrefix', 'fYears', 'fSalary'].forEach(i => $(i).value = ''); load(); };
+
+function openForm(e) {
+  editId = e ? e.empNo : null;
+  $('formTitle').textContent = e ? 'Edit Employee' : 'Add Employee';
+  $('eName').value = e ? e.empName : ''; $('eDoj').value = e ? e.doj : '';
+  $('eGender').value = e ? e.gender : ''; $('eSalary').value = e ? e.bsalary : '';
+  $('eDoj').max = new Date().toISOString().slice(0, 10);
+  $('formError').classList.add('d-none'); formModal.show();
+}
+$('addBtn').onclick = () => openForm(null);
+window.openEdit = id => openForm(all.find(e => e.empNo === id));
+window.openDel = id => { delId = id; $('delText').textContent = all.find(e => e.empNo === id).empName; delModal.show(); };
+
+$('empForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const body = {empName: $('eName').value.trim(), doj: $('eDoj').value, gender: $('eGender').value, bsalary: $('eSalary').value};
+  try {
+    await call(editId ? `${API}/${editId}` : API, {method: editId ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    formModal.hide(); load();
+  } catch (e) {
+    const box = $('formError'); box.classList.remove('d-none');
+    box.innerHTML = e.details ? Object.values(e.details).map(esc).join('<br>') : esc(e.message);
+  }
+};
+$('delConfirm').onclick = async () => {
+  try { await call(`${API}/${delId}`, {method: 'DELETE'}); delModal.hide(); load(); } catch (e) { delModal.hide(); alertMsg(e.message); }
+};
+load();
+</script>
+</body>
+</html>
